@@ -20,6 +20,14 @@ const transactionSchema = new mongoose.Schema({
   balanceAfter: {
     type: Number
   },
+  status: {
+    type: String,
+    enum: ["completed", "compensation_failed"],
+    default: "completed"
+  },
+  error: {
+    type: String
+  },
   createdAt: {
     type: Date,
     default: Date.now

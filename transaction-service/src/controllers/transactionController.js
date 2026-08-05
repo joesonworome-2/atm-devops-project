@@ -143,9 +143,26 @@ exports.transfer = async (req, res) => {
   try {
     await accountClient.deposit(toAccountNumber, numericAmount);
   } catch (error) {
-    await accountClient
-      .deposit(fromAccountNumber, numericAmount)
-      .catch(() => {});
+    try {
+      await accountClient.deposit(fromAccountNumber, numericAmount);
+    } catch (compensationError) {
+      await Transaction.create({
+        type: "transfer",
+        status: "compensation_failed",
+        accountNumber: fromAccountNumber,
+        toAccountNumber,
+        amount: numericAmount,
+        balanceAfter: withdrawal.account.balance,
+        error: compensationError.message
+      });
+
+      return handleError(
+        res,
+        compensationError,
+        "Transfer failed and the debited funds could not be returned; " +
+          "manual reconciliation required"
+      );
+    }
 
     return handleError(res, error, "Transfer failed and was rolled back");
   }
