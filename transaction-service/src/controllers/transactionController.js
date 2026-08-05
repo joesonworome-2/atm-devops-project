@@ -188,7 +188,10 @@ exports.history = async (req, res) => {
     const limit = Math.min(Number(req.query.limit) || 20, 100);
 
     const transactions = await Transaction.find({
-      $or: [{ accountNumber }, { toAccountNumber: accountNumber }]
+      $or: [
+        { accountNumber },
+        { toAccountNumber: accountNumber, status: "completed" }
+      ]
     })
       .sort({ createdAt: -1 })
       .limit(limit);
