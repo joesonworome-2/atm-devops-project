@@ -1,0 +1,57 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: atm-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  auth-service:
+    build: ./auth-service
+    environment:
+      PORT: 4001
+      MONGO_URI: mongodb://mongo:27017/atmdb
+    ports:
+      - "4001:4001"
+    depends_on:
+      - mongo
+
+  account-service:
+    build: ./account-service
+    environment:
+      PORT: 4002
+      MONGO_URI: mongodb://mongo:27017/atmdb
+    ports:
+      - "4002:4002"
+    depends_on:
+      - mongo
+
+  transaction-service:
+    build: ./transaction-service
+    environment:
+      PORT: 4003
+      MONGO_URI: mongodb://mongo:27017/atmdb
+      ACCOUNT_SERVICE_URL: http://account-service:4002
+    ports:
+      - "4003:4003"
+    depends_on:
+      - mongo
+      - account-service
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      PORT: 4000
+      AUTH_SERVICE_URL: http://auth-service:4001
+      ACCOUNT_SERVICE_URL: http://account-service:4002
+      TRANSACTION_SERVICE_URL: http://transaction-service:4003
+    ports:
+      - "4000:4000"
+    depends_on:
+      - auth-service
+      - account-service
+      - transaction-service
+
+volumes:
+  mongo-data:

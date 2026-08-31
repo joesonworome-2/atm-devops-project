@@ -1,3 +1,5 @@
+require("dotenv").config();
+
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
@@ -5,12 +7,13 @@ const mongoose = require("mongoose");
 const accountRoutes = require("./routes/accountRoutes");
 
 const app = express();
-const PORT = 4002;
+const PORT = process.env.PORT || 4002;
+const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/atmdb";
 
 app.use(cors());
 app.use(express.json());
 
-mongoose.connect("mongodb://localhost:27017/atmdb")
+mongoose.connect(MONGO_URI)
   .then(() => console.log("✅ Account DB connected"))
   .catch((err) => console.error("❌ DB connection error:", err));
 
